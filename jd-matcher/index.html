@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>简历 × JD 匹配度自测 · 一页文档工作室</title>
+<meta name="description" content="粘贴简历和 JD，免费测关键词匹配度，找出简历里缺什么。全部在浏览器本地计算，不上传。">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--ink:#15171c;--ink2:#4b515a;--ink3:#8b919a;--line:#e5e1d8;--paper:#f6f4ef;--card:#fff;--accent:#0e6b52;--accent2:#e7f1ed;--gold:#a9762c;--red:#b4462f;--red2:#fbeeea}
+  html{-webkit-font-smoothing:antialiased}
+  html,body{overflow-x:hidden}
+  body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.7}
+  .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 28px}
+  .topbar{border-bottom:1px solid var(--line);background:rgba(246,244,239,.92);position:sticky;top:0;z-index:10}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px}
+  .mark{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+  .topbar .tag{font-size:12px;color:var(--ink3)}
+  .hero{padding:48px 0 26px}
+  .eyebrow{display:inline-block;font-size:12px;letter-spacing:1.5px;color:var(--accent);background:var(--accent2);padding:4px 11px;border-radius:99px;margin-bottom:16px}
+  h1{font-size:38px;line-height:1.3;letter-spacing:-.5px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lede{margin-top:12px;font-size:15px;color:var(--ink2);max-width:640px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+  .grid>*{min-width:0}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .box-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .box-head label{font-size:13px;font-weight:700}
+  .box-head .hint{font-size:11.5px;color:var(--ink3)}
+  textarea{width:100%;min-width:0;height:210px;border:1px solid #ddd7ca;border-radius:9px;padding:11px 12px;font-size:13.5px;line-height:1.75;font-family:inherit;resize:vertical;background:#fcfbf8;color:var(--ink)}
+  textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent2)}
+  .sample{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:6px;font-size:11.5px;padding:3px 9px;cursor:pointer;font-family:inherit}
+  .sample:hover{border-color:var(--accent);color:var(--accent)}
+  .action{display:flex;align-items:center;gap:16px;margin:20px 0 8px;flex-wrap:wrap}
+  .go{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:12px 26px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  .go:hover{background:#0b5a45}
+  .privacy{font-size:12px;color:var(--ink3)}
+  .result{display:none;margin-top:10px}
+  .result.show{display:block}
+  .score-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+  .score-num{font-size:56px;font-weight:800;line-height:1;color:var(--accent);min-width:130px}
+  .score-num small{font-size:18px;font-weight:600;color:var(--ink3)}
+  .score-meta{flex:1;min-width:220px}
+  .score-meta .label{font-size:18px;font-weight:700}
+  .score-meta .sub{font-size:12.5px;color:var(--ink3);margin-top:2px}
+  .bar{height:9px;background:#efece3;border-radius:99px;overflow:hidden;margin-top:12px}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .panel h3{font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .panel h3 span{font-size:11.5px;color:var(--ink3);font-weight:400}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-size:12.5px;padding:3px 9px;border-radius:99px;background:var(--accent2);color:var(--accent);border:1px solid #cfe3da}
+  .chip.miss{background:var(--red2);color:var(--red);border-color:#eed3ca}
+  .chip.empty{background:#f4f1ea;color:var(--ink3);border-color:var(--line)}
+  .tips{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .tips h3{font-size:14px;margin-bottom:8px}
+  .tips ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink2);line-height:1.9}
+  .tips li{margin-bottom:4px}
+  .cta{margin:22px 0 0;background:var(--ink);color:#fff;border-radius:16px;padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .cta h3{font-size:20px;line-height:1.5}
+  .cta p{font-size:12.5px;color:#b9bec7;margin-top:5px}
+  .cta a{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:8px;white-space:nowrap}
+  .cta a:hover{background:#0b5a45}
+  .copy-report{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:7px;font-size:12px;padding:5px 11px;cursor:pointer;font-family:inherit;margin-top:10px}
+  .copy-report:hover{border-color:var(--accent);color:var(--accent)}
+  footer{padding:36px 0 50px;text-align:center;font-size:12px;color:var(--ink3)}
+  @media(max-width:820px){
+    .wrap{padding:0 18px}
+    h1{font-size:30px}
+    .grid,.cols{grid-template-columns:1fr}
+    textarea{height:180px}
+    .score-card{gap:14px;padding:18px}
+    .score-num{font-size:46px;min-width:90px}
+    .cta{padding:22px}
+    .cta a{width:100%;text-align:center}
+    .topbar .tag{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <div class="brand"><span class="mark">页</span>一页文档工作室 · 免费工具</div>
+  <div class="tag">本地计算 · 不上传</div>
+</div></div>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">RESUME × JD · 免费自测</span>
+    <h1>你的简历，和 JD <em>差在哪</em>？</h1>
+    <p class="lede">把简历和岗位描述粘进来，30 秒看出关键词覆盖率、缺什么、先改哪三处。全部在浏览器本地算，不会上传任何内容。</p>
+  </header>
+
+  <div class="grid">
+    <div class="box">
+      <div class="box-head"><label for="resume">你的简历</label><button class="sample" onclick="fillSample('resume')">填入示例</button></div>
+      <textarea id="resume" placeholder="粘贴简历正文，或至少粘贴工作/项目经历……"></textarea>
+    </div>
+    <div class="box">
+      <div class="box-head"><label for="jd">目标岗位 JD</label><button class="sample" onclick="fillSample('jd')">填入示例</button></div>
+      <textarea id="jd" placeholder="粘贴岗位职责和任职要求……"></textarea>
+    </div>
+  </div>
+
+  <div class="action">
+    <button class="go" onclick="analyze()">开始匹配 →</button>
+    <span class="privacy">不上传、不登录、不保存；刷新即清空。</span>
+  </div>
+
+  <div class="result" id="result">
+    <div class="score-card">
+      <div class="score-num"><span id="score">0</span><small> / 100</small></div>
+      <div class="score-meta">
+        <div class="label" id="scoreLabel">—</div>
+        <div class="sub" id="scoreSub">—</div>
+        <div class="bar"><i id="bar" style="width:0%"></i></div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <h3>已覆盖 <span id="coveredCount">0 个</span></h3>
+        <div class="chips" id="covered"></div>
+      </div>
+      <div class="panel">
+        <h3>JD 有、简历没有 <span id="missingCount">0 个</span></h3>
+        <div class="chips" id="missing"></div>
+      </div>
+    </div>
+
+    <div class="tips">
+      <h3>先改这几处</h3>
+      <ul id="tips"></ul>
+      <button class="copy-report" onclick="copyReport(this)">复制诊断结果</button>
+      <p style="font-size:12px;color:var(--ink3);margin-top:10px">关键词只是初筛信号；没有的经历不要编，面试一问就露馅。</p>
+    </div>
+
+    <div class="cta">
+      <div>
+        <h3>关键词补上了，但不知道怎么写成“结果”？</h3>
+        <p>把 JD 和简历发我，免费标 3 处最该改的地方；需要逐条重写再走闲鱼。</p>
+      </div>
+      <a href="https://www.goofish.com/item?id=1106310133004" target="_blank" rel="noopener">闲鱼：简历精修 ¥49 →</a>
+    </div>
+  </div>
+</div>
+
+<footer>一页文档工作室 · 简历 / PPT / Word / Excel / 翻译 · 本工具不替代人工判断</footer>
+
+<script>
+const DICT = [
+  "Python","Java","JavaScript","TypeScript","SQL","Excel","PPT","Word","Tableau","Power BI","Figma","Photoshop","剪映","Axure","SPSS","R","Go","C++","Linux","Git","Docker","Kubernetes","Hadoop","Spark","Hive","MySQL","Redis","MongoDB","NLP","机器学习","深度学习","数据分析","数据挖掘","数据可视化","A/B测试","埋点","爬虫","自动化","VBA","透视表","建模",
+  "用户增长","用户运营","内容运营","社群运营","活动运营","产品运营","新媒体","公众号","小红书","抖音","视频号","直播","私域","转化率","留存","复购","拉新","促活","GMV","ROI","投放","信息流","SEO","SEM","竞品分析","用户调研","需求分析","项目管理","敏捷","Scrum","OKR","KPI","复盘","SOP","商业分析","市场分析","品牌","公关","文案","策划","增长黑客",
+  "沟通","协作","跨部门","带团队","管理","汇报","演讲","英语","日语","翻译","写作","文档","排版","论文","简历"
+];
+const STOP_EN = new Set(["the","and","for","with","from","that","this","you","your","are","will","have","has","our","their","they","not","but","all","can","job","work","team","role","about","into","over","more","than","other","who","what","when","where","how","why","a","an","of","to","in","on","at","by","as","is","be","or","we"]);
+const STOP_CN = new Set(["的","了","和","与","及","或","在","是","有","对","为","我们","你们","他们","这个","那个","以及","进行","负责","参与","相关","工作","能力","经验","要求","优先","熟悉","了解","掌握","具备","以上","以下","岗位","职责","任职","加分","能够","独立","良好","优秀","团队","公司","业务","项目","产品","数据","分析","运营","市场","客户","用户","内容","活动","方案","执行","推动","落地","支持","完成","提升","优化","管理"]);
+
+const sampleResume = [
+  "张明｜求职：新媒体运营",
+  "工作经历",
+  "2023.06–2025.08 某消费品牌 新媒体运营",
+  "· 负责公众号、小红书日常内容，提升粉丝量。",
+  "· 参与社群活动，维护用户关系。",
+  "· 使用 Excel 做周报。",
+  "教育经历",
+  "某大学 市场营销 本科"
+].join("\n");
+
+const sampleJD = [
+  "新媒体运营（1–3 年）",
+  "职责：负责公众号、小红书、抖音内容策划与日常运营；搭建私域社群，提升用户留存与复购；策划活动，跟踪转化率与 ROI；用 Excel 做数据复盘。",
+  "要求：熟悉内容运营、用户增长、社群运营；有数据分析能力；会 PPT 汇报；沟通协作强。"
+].join("\n");
+
+function fillSample(which){
+  if(which === 'resume') document.getElementById('resume').value = sampleResume;
+  if(which === 'jd') document.getElementById('jd').value = sampleJD;
+}
+
+function norm(s){ return (s || '').toLowerCase().replace(/\s+/g,''); }
+
+function countOccurrences(text, term){
+  if(!term) return 0;
+  const t = text.toLowerCase();
+  const k = term.toLowerCase();
+  let n = 0, i = 0;
+  while((i = t.indexOf(k, i)) !== -1){ n++; i += k.length; }
+  return n;
+}
+
+function extractKeywords(jd){
+  const map = new Map();
+  function add(term, count, source){
+    const key = term.toLowerCase();
+    if(!term || term.length < 2 || STOP_EN.has(key) || STOP_CN.has(term)) return;
+    const prev = map.get(key);
+    if(prev){ prev.count += count; }
+    else map.set(key, {term, count, source});
+  }
+  DICT.forEach(term => {
+    const c = countOccurrences(jd, term);
+    if(c > 0) add(term, c, 'dict');
+  });
+  const en = jd.match(/[A-Za-z][A-Za-z0-9+#./-]{1,}/g) || [];
+  en.forEach(t => add(t, 1, 'en'));
+  const quoted = jd.match(/["“「']([^"”」']{2,20})["”」']/g) || [];
+  quoted.forEach(q => {
+    const t = q.replace(/^["“「']|["”」']$/g, '').trim();
+    add(t, 1, 'quote');
+  });
+  return [...map.values()].sort((a,b) => (b.count - a.count) || (b.term.length - a.term.length)).slice(0,18);
+}
+
+function labelFor(score){
+  if(score >= 80) return ['匹配度很高','关键词基本齐了，接下来看数字和结果。'];
+  if(score >= 60) return ['还不错，但有明显缺口','把缺的关键词补进经历，别只加在技能栏。'];
+  if(score >= 35) return ['缺口偏大','HR 很可能在前 10 秒就筛掉；先补关键词，再改排版。'];
+  return ['匹配度偏低','不是你没经历，是简历没写对；先按 JD 重写经历。'];
+}
+
+function analyze(){
+  const resume = document.getElementById('resume').value.trim();
+  const jd = document.getElementById('jd').value.trim();
+  if(!resume || !jd){ alert('请先填入简历和 JD。'); return; }
+  const keywords = extractKeywords(jd);
+  if(!keywords.length){ alert('JD 里没提取到关键词，换一段更具体的岗位描述试试。'); return; }
+
+  const covered = [], missing = [];
+  keywords.forEach(k => {
+    if(norm(resume).includes(norm(k.term))) covered.push(k); else missing.push(k);
+  });
+  const total = keywords.reduce((s,k) => s + k.count, 0);
+  const got = covered.reduce((s,k) => s + k.count, 0);
+  const score = Math.max(0, Math.min(100, Math.round(got / total * 100)));
+  const [label, sub] = labelFor(score);
+
+  document.getElementById('score').textContent = score;
+  document.getElementById('scoreLabel').textContent = label;
+  document.getElementById('scoreSub').textContent = '覆盖 ' + covered.length + ' / ' + keywords.length + ' 个关键词；' + sub + '（仅关键词匹配，不代表录用）';
+  document.getElementById('bar').style.width = score + '%';
+  document.getElementById('bar').style.background = score >= 60 ? 'var(--accent)' : (score >= 35 ? 'var(--gold)' : 'var(--red)');
+
+  document.getElementById('coveredCount').textContent = covered.length + ' 个';
+  document.getElementById('missingCount').textContent = missing.length + ' 个';
+  document.getElementById('covered').innerHTML = covered.length
+    ? covered.map(k => '<span class="chip">' + esc(k.term) + '</span>').join('')
+    : '<span class="chip empty">还没有匹配到</span>';
+  document.getElementById('missing').innerHTML = missing.length
+    ? missing.map(k => '<span class="chip miss">' + esc(k.term) + '</span>').join('')
+    : '<span class="chip empty">没有明显缺口</span>';
+
+  const tips = [];
+  if(missing.length){
+    const top = missing.slice(0,3).map(k => '「' + k.term + '」').join('、');
+    tips.push('JD 提到 ' + top + '，但简历里没有。如果你做过，补一条：做了什么 + 怎么做 + 数字结果。');
+    tips.push('不要把关键词只堆在“技能”栏；放进对应经历里，HR 才信。');
+  } else {
+    tips.push('关键词覆盖不错；下一步检查每段经历有没有“结果数字”，而不是只写职责。');
+  }
+  if(!/\d/.test(resume)) tips.push('简历里几乎没有数字。至少给每段经历补一个：人数、金额、百分比、时长或频次。');
+  if(resume.length > 2200) tips.push('内容偏长，建议压到一页；先删与目标岗位无关的经历。');
+  if(!/(负责|参与|协助)/.test(resume)) tips.push('检查开头动词：用“搭建/重写/推动/落地”替代“负责/参与”，动作会更具体。');
+  if(covered.length === keywords.length) tips.push('再对一遍 JD 里的软性要求（沟通、协作、行业经验），确认没有漏。');
+  if(tips.length < 3) tips.push('把最相关的 2–3 段经历放到最前面；和目标岗位无关的经历先删掉。');
+  if(tips.length < 3) tips.push('控制在一页；每段经历 2–3 行，先写结果，再写怎么做。');
+
+  document.getElementById('tips').innerHTML = tips.slice(0,4).map(t => '<li>' + esc(t) + '</li>').join('');
+  document.getElementById('result').classList.add('show');
+  document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function copyReport(btn){
+  const score = document.getElementById('score').textContent;
+  const label = document.getElementById('scoreLabel').textContent;
+  const covered = [...document.querySelectorAll('#covered .chip')].map(x => x.textContent).filter(x => x !== '还没有匹配到');
+  const missing = [...document.querySelectorAll('#missing .chip')].map(x => x.textContent).filter(x => x !== '没有明显缺口');
+  const tips = [...document.querySelectorAll('#tips li')].map(x => '- ' + x.textContent);
+  const text = '简历 × JD 匹配度：' + score + '/100（' + label + '）\n\n已覆盖：' + (covered.join('、') || '无') + '\n缺失：' + (missing.join('、') || '无') + '\n\n建议：\n' + tips.join('\n');
+  const done = (b) => { const old = b.textContent; b.textContent = '已复制 ✓'; setTimeout(() => b.textContent = old, 1500); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => done(btn)).catch(() => fallbackCopy(text, done, btn));
+  } else { fallbackCopy(text, done, btn); }
+}
+
+function fallbackCopy(text, done, btn){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(btn); } catch(e) { alert('复制失败，请手动选中'); }
+  ta.remove();
+}
+
+if(new URLSearchParams(location.search).get('demo') === '1'){
+  document.getElementById('resume').value = sampleResume;
+  document.getElementById('jd').value = sampleJD;
+  analyze();
+}
+</script>
+</body>
+</html>
